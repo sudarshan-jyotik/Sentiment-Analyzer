@@ -1,20 +1,56 @@
+# Python
 __pycache__/
 *.py[cod]
+*.pyo
+.Python
+
+# Packages / Build
 *.egg-info/
-.env
-.env.example
-.venv/
-venv/
+.eggs/
 dist/
 build/
+
+# Virtual Environments
+myvenv/
+venv/
+.venv/
+env/
+
+# Environment Variables
+.env
+.env.example
+
+# ML Models & Data
 *.pt
 *.bin
-model/checkpoints/
-model/data/
-node_modules/
-frontend/dist/
-.DS_Store
-*.log
-myvenv
 data/
 *.csv
+model/checkpoints/
+model/data/
+data/models/best_model.pt
+data/models/tokenizer/
+data/processed/
+
+# Frontend
+node_modules/
+frontend/dist/
+
+# Logs
+*.log
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+
+# Testing
+.pytest_cache/
+htmlcov/
+.coverage
+
+# Docker Volumes
+postgres_data/
+
+# OS Files
+.DS_Store
+Thumbs.db
