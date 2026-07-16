@@ -53,11 +53,7 @@ async def get_job_result(
     """
     Poll the status and results of an async batch job.
 
-    Status values:
-    - **pending**: Queued, not started yet
-    - **started**: Worker is processing
-    - **success**: Done — results array is populated
-    - **failure**: Error — error field is set
+    
     """
     job = db.query(BatchJob).filter(BatchJob.id == job_id).first()
     if not job:
@@ -132,7 +128,7 @@ async def get_analytics(
     Returns aggregated stats from analysis_logs table.
     Used by the Streamlit dashboard to populate charts.
 
-    - **days**: How many days back to include (default 7)
+    
     """
     since = datetime.utcnow() - timedelta(days=days)
 

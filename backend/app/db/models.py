@@ -20,8 +20,7 @@ class AnalysisLog(Base):
     sentiment_confidence = Column(Float)
     intent               = Column(String(20), nullable=False)
     intent_confidence    = Column(Float)
-    # FIX 1: typo "sentient_scores" → "sentiment_scores"
-    # This caused analyze.py to crash when writing sentiment_scores to DB
+    
     sentiment_scores     = Column(JSON)
     intent_scores        = Column(JSON)
     processing_ms        = Column(Float)
@@ -33,10 +32,7 @@ class BatchJob(Base):
 
     id           = Column(String, primary_key=True)
     status       = Column(String(20), default="pending", nullable=False)
-    # FIX 2a: "INTEGER" → "Integer" (correct SQLAlchemy import name)
-    # FIX 2b: removed stray comma after Column(Integer) that was turning
-    #         total_texts into a Python tuple — this caused the SAWarning
-    #         "Ignoring declarative-like tuple value" you saw in the terminal
+    
     total_texts  = Column(Integer)
     callback_url = Column(String(500))
     submitted_at = Column(DateTime, default=datetime.utcnow)

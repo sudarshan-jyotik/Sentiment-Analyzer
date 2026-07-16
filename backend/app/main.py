@@ -14,12 +14,7 @@ async def lifespan(app: FastAPI):
     Runs once on startup before any requests are served.
     Runs cleanup on shutdown.
 
-    We do two things here:
-      1. Create all DB tables if they don't exist yet
-         (safe to call every startup — skips existing tables)
-      2. Load the ML model into app.state so every route
-         can access it via request.app.state.analyzer
-         without reloading weights on each request
+    
     """
     # ── Startup ───────────────────────────────────────────────────────────
     print("Starting up...")
@@ -28,13 +23,13 @@ async def lifespan(app: FastAPI):
     models.Base.metadata.create_all(bind=engine)
     print("✅ Database tables ready")
 
-    # Load ML model into app state
+    
     from app.ml.pipeline.analyzer import SentimentAnalyzer
     app.state.analyzer = SentimentAnalyzer()
     app.state.analyzer.load()
     print("✅ ML model loaded")
 
-    yield   # <-- app is now running and serving requests
+    yield   
 
     # ── Shutdown ──────────────────────────────────────────────────────────
     print("Shutting down...")
@@ -49,13 +44,12 @@ app = FastAPI(
     ),
     version="1.0.0",
     lifespan=lifespan,
-    docs_url="/docs",       # Swagger UI at http://localhost:8000/docs
-    redoc_url="/redoc",     # ReDoc at http://localhost:8000/redoc
+    docs_url="/docs",       
+    redoc_url="/redoc",     
 )
 
 # ── CORS ──────────────────────────────────────────────────────────────────
-# Allows the Streamlit dashboard (port 8501) and any frontend to call the API.
-# In production, replace "*" with your actual frontend domain.
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],

@@ -19,18 +19,7 @@ async def submit_batch(
     payload: BatchAnalyzeRequest,
     db: Session = Depends(get_db),
 ):
-    """
-    Submit a list of texts for async sentiment + intent analysis.
-
-    Returns **202 Accepted** immediately with a job_id.
-    Analysis runs in a background Celery worker.
-
-    Poll **GET /batch/{job_id}** to check status and get results.
-
-    - **texts**: 1–500 texts
-    - **language**: Optional ISO code, applied to all texts
-    - **callback_url**: Optional webhook POSTed to when job completes
-    """
+    
     if len(payload.texts) > 500:
         raise HTTPException(
             status_code=422,

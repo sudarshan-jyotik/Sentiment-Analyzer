@@ -9,14 +9,11 @@ class Settings(BaseSettings):
     app_env:    str = "development"
     secret_key: str = "itissecretwillchangelater"
 
-    # FIX 3: was "postgres" (Docker hostname) — changed to "localhost"
-    # so uvicorn works locally without Docker.
-    # When you deploy with Docker Compose, change back to "postgres".
+    
     database_url: str = "postgresql://postgres:skj%405@localhost:5433/sentimentdb"
     redis_url:    str = "redis://localhost:6379/0"
 
-    # FIX 4: model_dir points to actual project data/models folder
-    # Change this to match your actual project path
+    
     model_dir:   str = "data/models"
     base_model:  str = "bert-base-multilingual-cased"
     max_seq_len: int = 128

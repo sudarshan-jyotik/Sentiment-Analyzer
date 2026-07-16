@@ -53,15 +53,7 @@ async def analyze_text(
     payload: AnalyzeRequest,
     db: Session = Depends(get_db),
 ):
-    """
-    Analyze sentiment and intent of a single text synchronously.
-
-    - **text**: Any text, any language (1–5000 chars). Whitespace is stripped.
-    - **language**: Optional ISO 639-1 code. Leave None for auto-detection.
-
-    Returns immediately — typically under 300ms CPU, under 50ms GPU.
-    For multiple texts use POST /batch.
-    """
+    
     # ── Guard ─────────────────────────────────────────────────────────────
     analyzer = request.app.state.analyzer
     if analyzer.model is None:
