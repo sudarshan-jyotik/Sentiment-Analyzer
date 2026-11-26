@@ -23,7 +23,7 @@ A full-stack, ML-powered application for real-time sentiment and intent analysis
 - **Interactive dashboard** — Streamlit + Plotly UI for live testing and historical result visualization
 - **Persistent logging** — every analysis and batch job logged to PostgreSQL
 - **Fully containerized** — one-command startup via Docker Compose
-- **Tested** — 12-test pytest suite covering the API layer
+- **Tested** — pytest suite covering the API layer
 
 ## Architecture
 
@@ -65,8 +65,8 @@ Text input (single or batch)
 ### Installation & Execution
 
 ```bash
-git clone https://github.com/sudarshan-jyotik/sentiment-intent-analyzer.git
-cd sentiment-intent-analyzer
+git clone https://github.com/sudarshan-jyotik/Sentiment-Analyzer.git
+cd Sentiment-Analyzer
 
 # Review .env.example and create .env if you need to override defaults —
 # docker-compose.yml ships with working fallback values out of the box
@@ -93,31 +93,38 @@ This starts:
 
 ### Example request
 ```bash
-curl -X POST http://localhost:8000/analyze \
+curl -X POST http://localhost:8000/api/v1/analyze \
   -H "Content-Type: application/json" \
-  -d '{"texts": ["I loved the delivery speed!", "Where is my refund?"]}'
+  -d '{"text": "I loved the delivery speed!"}'
 ```
 
 ## Testing
 
 ```bash
+cd backend
 pytest tests/ -v
 ```
-12 tests covering request validation, batch limits, error handling, and response schema.
+Covers health check, request validation, batch limits, and response schemas.
 
 ## Directory Structure
 
 ```
-sentiment-intent-analyzer/
-├── backend/          # FastAPI app, ML pipeline, Celery tasks, DB models
-├── frontend/          # Streamlit dashboard and visualizations
-├── data/              # Volume-mapped data storage
-├── notebooks/         # Jupyter notebooks for fine-tuning & experimentation
-├── scripts/           # Utility/helper scripts
-├── tests/             # pytest suite
+Sentiment-Analyzer/
+├── backend/          # FastAPI app, ML pipeline (PyTorch & INT8 ONNX), Celery tasks, DB models
+├── frontend/         # Streamlit dashboard and visualizations (local / Docker)
+├── web/              # Static web UI for Vercel deployment
+├── data/             # Volume-mapped data storage
+├── notebooks/        # Jupyter notebooks for fine-tuning & experimentation
+├── scripts/          # Utility/helper scripts (including export_onnx.py)
 ├── docker-compose.yml
+├── render.yaml       # Render Free Tier blueprint
 └── README.md
 ```
+
+## Cloud Deployment (Free Tier)
+
+- **Backend (Render Free Tier)**: Uses `render.yaml` with `backend/requirements-render.txt` and quantized INT8 ONNX (`model_int8.onnx` ~179 MB) via `onnxruntime` + `tokenizers` to fit within Render's 512 MB RAM limit, with SQLite and FastAPI `BackgroundTasks` fallbacks.
+- **Frontend (Vercel Free Tier)**: Deploy the `web/` directory as a static site on Vercel and point its API URL (default `https://sentiment-analyzer-api.onrender.com` or via the `⚙ API URL` drawer) to your Render service.
 
 ## Future Improvements
 

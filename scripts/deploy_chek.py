@@ -46,7 +46,7 @@ required = [
     "frontend/requirements.txt",
 ]
 for f in required:
-    path = os.apth.join(PROJECT_ROOT , f)
+    path = os.path.join(PROJECT_ROOT, f)
     if os.path.exists(path):
         ok(f)
     else:
@@ -57,9 +57,9 @@ model_dir = os.path.join(PROJECT_ROOT,"data","models")
 
 if os.path.exists(os.path.join(model_dir , "best_model.pt")):
     size_mb = os.path.getsize(os.path.join(model_dir,"best_model.pt")) /1e6
-    ok(f"best_model.pt exists ({size_mb:.of} MB)")
+    ok(f"best_model.pt exists ({size_mb:.0f} MB)")
 else:
-    fail("best_model.pt missing - run train_model_v3.py filrst")
+    fail("best_model.pt missing - run train_model_v3.py first")
 
 tok_path = os.path.join(model_dir,"tokenizer")
 if os.path.exists(tok_path) and len(os.listdir(tok_path)) > 0:
@@ -85,7 +85,7 @@ env_example = os.path.join(PROJECT_ROOT,".env.example")
 env_actual = os.path.join(PROJECT_ROOT,".env")
 
 if os.path.exists(env_example):
-    ok(">env.example exists ")
+    ok(".env.example exists")
 else:
     fail(".env.example missing")
 

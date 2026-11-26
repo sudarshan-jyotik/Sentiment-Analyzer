@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multilingual Sentiment &amp; Intent Analyzer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">💬</div>
+        <div>
+          <h1>Multilingual Sentiment &amp; Intent Analyzer</h1>
+          <p class="subtitle">Fine-tuned dual-head mBERT across 100+ languages</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div id="api-status-pill" class="status-pill status-checking">
+          <span class="dot"></span>
+          <span id="api-status-text">Checking API...</span>
+        </div>
+        <button id="toggle-settings-btn" class="btn btn-ghost" type="button" title="Configure Backend URL">
+          ⚙ API URL
+        </button>
+      </div>
+    </header>
+
+    <section id="settings-drawer" class="settings-drawer hidden">
+      <div class="settings-row">
+        <label for="api-url-input">Backend API URL</label>
+        <input id="api-url-input" type="url" placeholder="https://your-backend.onrender.com" />
+        <button id="save-api-url-btn" class="btn btn-primary" type="button">Save &amp; Reconnect</button>
+        <button id="reset-api-url-btn" class="btn btn-ghost" type="button">Reset Default</button>
+      </div>
+      <p class="hint">Tip: Render free tier services spin down after inactivity — the first request may take 30–60s to wake up.</p>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="single" type="button">🔍 Single Analysis</button>
+      <button class="tab" data-tab="batch" type="button">📦 Batch Processing</button>
+      <button class="tab" data-tab="analytics" type="button">📊 Analytics</button>
+    </nav>
+
+    <!-- Single Analysis -->
+    <main id="tab-single" class="tab-panel active">
+      <section class="card">
+        <div class="card-header">
+          <h2>Analyze Text</h2>
+          <div class="inline-control">
+            <label for="language-select">Language</label>
+            <select id="language-select">
+              <option value="auto" selected>Auto-detect</option>
+              <option value="en">English (en)</option>
+              <option value="de">German (de)</option>
+              <option value="fr">French (fr)</option>
+              <option value="es">Spanish (es)</option>
+              <option value="hi">Hindi (hi)</option>
+              <option value="pt">Portuguese (pt)</option>
+            </select>
+          </div>
+        </div>
+
+        <textarea id="single-text" rows="4" maxlength="5000" placeholder="Enter customer review, feedback, or support message in any language...">This product is absolutely amazing! Best purchase ever.</textarea>
+
+        <div class="sample-bar">
+          <span class="sample-label">Try samples:</span>
+          <button class="chip" type="button" data-sample="This product is absolutely amazing! Best purchase ever.">EN Praise</button>
+          <button class="chip" type="button" data-sample="Terrible quality, broke after one day. Complete waste of money.">EN Complaint</button>
+          <button class="chip" type="button" data-sample="How do I return this item? What is the return policy?">EN Query</button>
+          <button class="chip" type="button" data-sample="Das Produkt ist fantastisch, sehr empfehlenswert!">DE Praise</button>
+          <button class="chip" type="button" data-sample="Horrible expérience, ne jamais acheter.">FR Complaint</button>
+        </div>
+
+        <div class="actions-row">
+          <span id="char-count" class="hint">0 / 5000</span>
+          <button id="analyze-btn" class="btn btn-primary" type="button">Analyze Text ▶</button>
+        </div>
+      </section>
+
+      <div id="single-error" class="alert alert-error hidden"></div>
+
+      <section id="single-results" class="results-section hidden">
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <span class="metric-label">Sentiment</span>
+            <span id="res-sentiment" class="metric-value">—</span>
+            <span id="res-sentiment-conf" class="metric-sub">—</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Intent</span>
+            <span id="res-intent" class="metric-value">—</span>
+            <span id="res-intent-conf" class="metric-sub">—</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Detected Language</span>
+            <span id="res-lang" class="metric-value">—</span>
+            <span class="metric-sub">ISO 639-1</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Inference Speed</span>
+            <span id="res-speed" class="metric-value">—</span>
+            <span class="metric-sub">server latency</span>
+          </div>
+        </div>
+
+        <div class="charts-two-col">
+          <div class="card">
+            <h3>Sentiment Probability Breakdown</h3>
+            <div id="sentiment-bars" class="bars-list"></div>
+          </div>
+          <div class="card">
+            <h3>Intent Probability Breakdown</h3>
+            <div id="intent-bars" class="bars-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Batch Processing -->
+    <main id="tab-batch" class="tab-panel">
+      <section class="card">
+        <div class="card-header">
+          <h2>Async Batch Analysis (up to 500 texts)</h2>
+          <label class="btn btn-ghost file-btn">
+            Upload .txt / .csv
+            <input id="batch-file-input" type="file" accept=".txt,.csv" hidden />
+          </label>
+        </div>
+
+        <textarea id="batch-texts" rows="7" placeholder="Enter one text per line...">This product is absolutely amazing, best purchase ever!
+Terrible quality, broke after one day. Complete waste of money.
+How do I return this item? What is the return policy?
+Das Produkt ist fantastisch, sehr empfehlenswert!
+Produit excellent, je suis très satisfait!</textarea>
+
+        <div class="actions-row">
+          <span id="batch-line-count" class="hint">5 lines</span>
+          <button id="batch-submit-btn" class="btn btn-primary" type="button">Run Batch Job ▶</button>
+        </div>
+      </section>
+
+      <div id="batch-status-box" class="alert alert-info hidden"></div>
+
+      <section id="batch-results-card" class="card hidden">
+        <div class="card-header">
+          <h2>Batch Results (<span id="batch-total-count">0</span>)</h2>
+          <button id="export-csv-btn" class="btn btn-ghost" type="button">⬇ Export CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Text</th>
+                <th>Lang</th>
+                <th>Sentiment</th>
+                <th>S-Conf</th>
+                <th>Intent</th>
+                <th>I-Conf</th>
+              </tr>
+            </thead>
+            <tbody id="batch-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- Analytics -->
+    <main id="tab-analytics" class="tab-panel">
+      <section class="card">
+        <div class="card-header">
+          <h2>Logged Analytics</h2>
+          <div class="inline-control">
+            <label for="analytics-days">Period</label>
+            <select id="analytics-days">
+              <option value="1">Last 24 hours</option>
+              <option value="7" selected>Last 7 days</option>
+              <option value="14">Last 14 days</option>
+              <option value="30">Last 30 days</option>
+            </select>
+            <button id="refresh-analytics-btn" class="btn btn-ghost" type="button">🔄 Refresh</button>
+          </div>
+        </div>
+      </section>
+
+      <div id="analytics-error" class="alert alert-error hidden"></div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <span class="metric-label">Total Analyzed</span>
+          <span id="kpi-total" class="metric-value">0</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Avg Sentiment Confidence</span>
+          <span id="kpi-conf" class="metric-value">0%</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Languages Seen</span>
+          <span id="kpi-langs" class="metric-value">0</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Top Sentiment</span>
+          <span id="kpi-top-sent" class="metric-value">—</span>
+        </div>
+      </div>
+
+      <div class="charts-three-col">
+        <div class="card">
+          <h3>Sentiment Distribution</h3>
+          <div id="analytics-sentiment" class="bars-list"></div>
+        </div>
+        <div class="card">
+          <h3>Intent Distribution</h3>
+          <div id="analytics-intent" class="bars-list"></div>
+        </div>
+        <div class="card">
+          <h3>Top Languages</h3>
+          <div id="analytics-languages" class="bars-list"></div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <span>Multilingual Sentiment &amp; Intent Analyzer</span>
+      <span>•</span>
+      <span>Dual-head mBERT (`bert-base-multilingual-cased`)</span>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
+

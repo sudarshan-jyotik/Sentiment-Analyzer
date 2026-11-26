@@ -10,6 +10,7 @@ from app.schemas.schemas import (
     IntentBreakdown,
     AnalyticsResponse,
 )
+from app.core.config import settings
 from app.db.session import get_db
 from app.db.models import BatchJob, AnalysisLog
 
@@ -62,41 +63,42 @@ async def get_job_result(
             detail=f"Job '{job_id}' not found.",
         )
 
-    # Sync Celery state into DB
-    results      = None
-    celery_state = job.status  # default to DB state if Redis unreachable
+    # Return DB-stored results directly when completed in-process (non-Celery)
+    results = None
+    if job.status == "success" and job.results is not None:
+        results = [raw_to_analysis_result(r) for r in job.results]
+    elif settings.use_celery:
+        try:
+            from celery.result import AsyncResult
+            from app.core.celery_app import celery_app
 
-    try:
-        from celery.result import AsyncResult
-        from app.core.celery_app import celery_app
+            task_result  = AsyncResult(job_id, app=celery_app)
+            celery_state = task_result.state.lower()
 
-        task_result  = AsyncResult(job_id, app=celery_app)
-        celery_state = task_result.state.lower()
+            if celery_state == "started" and job.status == "pending":
+                job.status     = "started"
+                job.started_at = datetime.utcnow()
+                db.commit()
 
-        if celery_state == "started" and job.status == "pending":
-            job.status     = "started"
-            job.started_at = datetime.utcnow()
-            db.commit()
+            elif celery_state == "success" and job.status != "success":
+                job.status       = "success"
+                job.completed_at = datetime.utcnow()
+                db.commit()
 
-        elif celery_state == "success" and job.status != "success":
-            job.status       = "success"
-            job.completed_at = datetime.utcnow()
-            db.commit()
+            elif celery_state == "failure" and job.status != "failure":
+                job.status       = "failure"
+                job.error        = str(task_result.result)
+                job.completed_at = datetime.utcnow()
+                db.commit()
 
-        elif celery_state == "failure" and job.status != "failure":
-            job.status       = "failure"
-            job.error        = str(task_result.result)
-            job.completed_at = datetime.utcnow()
-            db.commit()
+            # Parse results when done
+            if job.status == "success":
+                raw_data = task_result.result
+                if isinstance(raw_data, dict) and "results" in raw_data:
+                    results = [raw_to_analysis_result(r) for r in raw_data["results"]]
 
-        # Parse results when done
-        if job.status == "success":
-            raw_data = task_result.result
-            if isinstance(raw_data, dict) and "results" in raw_data:
-                results = [raw_to_analysis_result(r) for r in raw_data["results"]]
-
-    except Exception as e:
-        print(f"WARNING: Could not reach Celery/Redis: {e}")
+        except Exception as e:
+            print(f"WARNING: Could not reach Celery/Redis: {e}")
 
     # Calculate progress percentage
     if job.status == "success":

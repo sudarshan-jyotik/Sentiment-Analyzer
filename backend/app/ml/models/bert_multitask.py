@@ -1,6 +1,6 @@
 import torch
 import torch.nn as nn
-from transformers import BertModel
+from transformers import BertConfig, BertModel
 
 
 class MultiTaskSentimentModel(nn.Module):
@@ -39,13 +39,32 @@ class MultiTaskSentimentModel(nn.Module):
         num_sentiment_classes: int = 3,
         num_intent_classes: int = 4,
         dropout: float = 0.3,
+        load_pretrained_encoder: bool = True,
     ):
         super().__init__()
 
         # ── Shared encoder ────────────────────────────────────────────────
-        # from_pretrained downloads weights on first run (~700MB),
-        # then caches them in ~/.cache/huggingface/
-        self.bert = BertModel.from_pretrained(model_name)
+        # When fine-tuned weights will be loaded from disk, initialize from
+        # config alone so we don't download ~700MB of base weights needlessly.
+        if load_pretrained_encoder:
+            self.bert = BertModel.from_pretrained(model_name)
+        else:
+            try:
+                config = BertConfig.from_pretrained(model_name, local_files_only=True)
+            except OSError:
+                try:
+                    config = BertConfig.from_pretrained(model_name)
+                except OSError:
+                    config = BertConfig(
+                        vocab_size=119547,
+                        hidden_size=768,
+                        num_hidden_layers=12,
+                        num_attention_heads=12,
+                        intermediate_size=3072,
+                        max_position_embeddings=512,
+                        type_vocab_size=2,
+                    )
+            self.bert = BertModel(config)
         hidden_size = self.bert.config.hidden_size  # 768 for bert-base
 
         # Shared dropout applied to CLS token before both heads

@@ -129,4 +129,61 @@ def test_batch_empty_list_returns_422(client):
     assert response.status_code == 422
 
 
+def test_root_returns_service_info(client):
+    response = client.get("/")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["health"] == "/api/v1/health"
+
+
+def test_analytics_returns_summary(client):
+    client.post("/api/v1/analyze", json={"text": "Great product!", "language": "en"})
+    response = client.get("/api/v1/analytics?days=7")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["total_analyzed"] >= 1
+    assert "sentiment_distribution" in data
+    assert "intent_distribution" in data
+
+
+def test_batch_inprocess_fallback_without_celery(client):
+    from app.core.config import settings
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import sessionmaker
+    from sqlalchemy.pool import StaticPool
+    from app.db.models import Base
+    from app.main import app
+    from app.db.session import get_db
+
+    engine = create_engine("sqlite:///:memory:", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    TestingSession = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    Base.metadata.create_all(bind=engine)
+
+    def override_db():
+        db = TestingSession()
+        try:
+            yield db
+        finally:
+            db.close()
+
+    prev_override = app.dependency_overrides.get(get_db)
+    app.dependency_overrides[get_db] = override_db
+    original = settings.use_celery
+    settings.use_celery = False
+    try:
+        with patch("app.api.routes.batch.SessionLocal", TestingSession):
+            res = client.post("/api/v1/batch", json={"texts": ["Great product!"]})
+            assert res.status_code == 202
+            job_id = res.json()["job_id"]
+            poll = client.get(f"/api/v1/batch/{job_id}")
+            assert poll.status_code == 200
+            assert poll.json()["status"] == "success"
+            assert len(poll.json()["results"]) == 1
+    finally:
+        settings.use_celery = original
+        if prev_override:
+            app.dependency_overrides[get_db] = prev_override
+
+
+
 

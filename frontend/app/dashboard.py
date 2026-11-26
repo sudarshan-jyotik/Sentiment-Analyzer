@@ -18,7 +18,7 @@ st.set_page_config(
 st.markdown("""
 <style>
     .metric-card{
-        backeground: #f8f9fa;
+        background: #f8f9fa;
         border-radius: 8px;
         padding: 16px;
         border-left: 4px solid #4CAF50;
@@ -59,7 +59,7 @@ with st.sidebar:
         st.rerun()
 
 st.title("💬 Multilingual Sentiment & Intent Analyzer")
-st.markdown("Real-time analytics powered by fined-tuned **mBERT** - 100+ languages")
+st.markdown("Real-time analytics powered by fine-tuned **mBERT** - 100+ languages")
 st.markdown("---")
 
 st.subheader("🔍 Try it live")
@@ -97,7 +97,7 @@ if analyze_clicked and demo_text.strip():
             }.get(res["sentiment"],"normal")
 
             r1.metric("Sentiment",res["sentiment"].title(),
-                      f"{res['sentiment_confidence']*100:.1f}%5 confidence")
+                      f"{res['sentiment_confidence']*100:.1f}% confidence")
             r2.metric("Intent", res["intent"].title(),
                       f"{res['intent_confidence']*100:.1f}% confidence")
             r3.metric("Language", res["language"] or "unknown")
@@ -145,16 +145,16 @@ if analyze_clicked and demo_text.strip():
                 st.plotly_chart(fig, use_container_width=True)
 
     except httpx.ConnectError:
-        st.error("Cannot  reach API . Start uvicorn: `cd backend && uvicorn app.main:app --reload --port 8000`")
+        st.error("Cannot reach API. Start uvicorn: `cd backend && uvicorn app.main:app --reload --port 8000`")
     except Exception as e:
-        st.error(f"Error :{e}")
+        st.error(f"Error: {e}")
 
 st.markdown("---")
 
 st.subheader(f"📊 Analytics — last {days} days")
 
 try:
-    r = httpx.get(f"{API_URL}/api/v1/analytics?days={days}")
+    r = httpx.get(f"{API_URL}/api/v1/analytics?days={days}", timeout=15)
     r.raise_for_status()
     analytics = r.json()
 
@@ -259,7 +259,7 @@ try:
         st.markdown("---")
         st.info(
             "No analyses logged yet. Use the **Try it live** section above "
-            "or call POST /analyze a few times to see the charts populate."
+            "or call POST /api/v1/analyze a few times to see the charts populate."
         )
 
 except httpx.ConnectError:

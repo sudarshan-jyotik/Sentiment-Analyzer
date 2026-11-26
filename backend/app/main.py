@@ -53,12 +53,22 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 # ── Routes ────────────────────────────────────────────────────────────────
+@app.get("/", tags=["root"])
+async def root():
+    return {
+        "service": "Multilingual Sentiment & Intent API",
+        "version": "1.0.0",
+        "docs": "/docs",
+        "health": "/api/v1/health",
+    }
+
+
 app.include_router(health.router,  prefix="/api/v1", tags=["health"])
 app.include_router(analyze.router, prefix="/api/v1", tags=["analyze"])
 app.include_router(batch.router,   prefix="/api/v1", tags=["batch"])

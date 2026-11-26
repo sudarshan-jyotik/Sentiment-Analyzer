@@ -1,5 +1,5 @@
 from sqlalchemy import Column, String, Float, DateTime, JSON, Integer, Text
-from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import declarative_base
 from datetime import datetime
 import uuid
 
@@ -35,6 +35,7 @@ class BatchJob(Base):
     
     total_texts  = Column(Integer)
     callback_url = Column(String(500))
+    results      = Column(JSON, nullable=True)
     submitted_at = Column(DateTime, default=datetime.utcnow)
     started_at   = Column(DateTime, nullable=True)
     completed_at = Column(DateTime, nullable=True)
