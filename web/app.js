@@ -3,7 +3,7 @@ const DEFAULT_API_URL =
   localStorage.getItem("sentiment_api_url") ||
   (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
     ? "http://localhost:8000"
-    : "https://sentiment-analyzer-api.onrender.com");
+    : "https://sentiment-analyzer-1-7vai.onrender.com");
 
 let apiUrl = normalizeUrl(DEFAULT_API_URL);
 let lastBatchResults = [];
@@ -59,7 +59,7 @@ el("reset-api-url-btn").addEventListener("click", () => {
   apiUrl =
     window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
       ? "http://localhost:8000"
-      : "https://sentiment-analyzer-api.onrender.com";
+      : "https://sentiment-analyzer-1-7vai.onrender.com";
   el("api-url-input").value = apiUrl;
   checkHealth();
 });
