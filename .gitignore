@@ -18,7 +18,6 @@ env/
 
 # Environment Variables
 .env
-.env.example
 
 # ML Models & Data
 *.pt
